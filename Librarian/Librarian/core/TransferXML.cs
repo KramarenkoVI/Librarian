@@ -11,11 +11,32 @@ namespace Librarian.core
             try
             {
                 if (!File.Exists(filePath))
-                    throw new Exception("File not found");
+                    throw new FileNotFoundException("File not found");
 
                 var reader = new XmlSerializer(typeof(ListOfBooksModel));
                 using var stream = File.OpenRead(filePath);
-                var data = (ListOfBooksModel)reader.Deserialize(stream);
+                ListOfBooksModel data;
+                try
+                {
+                    data = (ListOfBooksModel)reader.Deserialize(stream);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    throw new InvalidDataException($"Failed to deserialize XML data", ex);
+                }
+
+                if (data is null || data.Books is null)
+                    throw new InvalidDataException("Collection of books is null");
+
+                foreach (var book in data.Books)
+                {
+                    if (book is null)
+                        throw new InvalidDataException("Book is null");
+
+                    if (!BookModel.IsBookValid(book.Title, book.Author, book.Pages))
+                        throw new InvalidDataException("Invalid data in XML-file");
+                }
+
                 return data.Books;
             }
             catch (Exception ex)

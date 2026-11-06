@@ -18,8 +18,57 @@ public class TransferTests
     public void GetDataWrongWay()
     {
         IDataTransfer delivery = new TransferXML();
-        var exception = Assert.Throws<Exception>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "randomFolder", "randomFile.xml")));
+        var exception = Assert.Throws<FileNotFoundException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "randomFolder", "randomFile.xml")));
         Assert.Equal("File not found", exception.Message);
+    }
+
+    [Fact]
+    public void GetDataWithNullRoot()
+    {
+        IDataTransfer delivery = new TransferXML();
+        var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(collection null).xml")));
+        Assert.Equal("Collection of books is null", exception.Message);
+    }
+
+    [Fact]
+    public void GetDataWithEmptyProperty()
+    {
+        IDataTransfer delivery = new TransferXML();
+        var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWIthEmptyProperty.xml")));
+        Assert.Equal("Failed to deserialize XML data", exception.Message);
+        Assert.IsType<InvalidOperationException>(exception.InnerException);
+        Assert.IsType<ArgumentException>(exception.InnerException.InnerException);
+        Assert.Contains("is invalid", exception.InnerException.InnerException.Message);
+    }
+
+    [Fact]
+    public void GetDataWithWrongPages()
+    {
+        IDataTransfer delivery = new TransferXML();
+        var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWithWrongPages.xml")));
+        Assert.Equal("Failed to deserialize XML data", exception.Message);
+        Assert.IsType<InvalidOperationException>(exception.InnerException);
+        var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException.InnerException); 
+        Assert.Equal("Pages", traceFloor.ParamName);
+    }
+
+    [Theory]
+    [InlineData("TestListOfBooks(null title).xml")]
+    [InlineData("TestListOfBooks(null author).xml")]
+    [InlineData("TestListOfBooks(null pages).xml")]
+    public void GetDataWithNullProperties(string file)
+    {
+        IDataTransfer delivery = new TransferXML();
+        var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", file)));
+        Assert.Equal("Invalid data in XML-file", exception.Message);
+    }
+
+    [Fact]
+    public void GetDataWithEmptyList()
+    {
+        IDataTransfer delivery = new TransferXML();
+        List<BookModel> books = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "EmptyListOfBooks.xml"));
+        Assert.Empty(books);
     }
 
     [Fact]

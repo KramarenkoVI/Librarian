@@ -1,19 +1,88 @@
 ﻿using Librarian.models;
 using Librarian.core;
 using Librarian.interfaces;
+using System.Text;
 
 namespace Librarian.Tests
 {
     public class ProcessesTests
     {
         [Fact]
-        public void AddBook()
+        public void AddBookWithParamConstructor()
         {
             List<BookModel> books = GetTestData();
             IDataProcessor processor = new Processor(books);
-            BookModel book = new BookModel() { Author = "TestedAuthor", Title = "TestedTitle", Pages = 80 };
+            BookModel book = new("TestedTitle", "TestedAuthor", 80);
             processor.AddBook(book);
             Assert.Contains<BookModel>(book, books);
+        }
+
+        [Fact]
+        public void AddBookWithoutParamConstructor()
+        {
+            List<BookModel> books = GetTestData();
+            IDataProcessor processor = new Processor(books);
+            BookModel book = new() { Title = "TestedTitle", Author = "TestedAuthor", Pages = 80 };
+            processor.AddBook(book);
+            Assert.Contains<BookModel>(book, books);
+        }
+
+        [Theory]
+        [InlineData(null, "TestedAuthor", 80)]
+        [InlineData("TestedTitle", null, 80)]
+        public void AddNullPropertiesOfBookWithoutParamConstructor(string? title, string? author, int pages)
+        {
+            Assert.Throws<ArgumentNullException>(() => new BookModel() { Title = title, Author = author, Pages = pages });
+        }
+
+        [Theory]
+        [InlineData(null, "TestedAuthor", 80)]
+        [InlineData("TestedTitle", null, 80)]
+        public void AddNullPropertiesOfBookWithParamConstructor(string? title, string? author, int pages)
+        {
+            Assert.Throws<ArgumentNullException>(() => new BookModel(title, author, pages));
+        }
+
+        [Theory]
+        [InlineData("   ", "TestedAuthor", 80)]
+        [InlineData("", "TestedAuthor", 80)]
+        [InlineData(" ", "TestedAuthor", 80)]
+        [InlineData("TestedTitle", "", 80)]
+        [InlineData("TestedTitle", " ", 80)]
+        [InlineData("TestedTitle", "    ", 80)]
+        public void AddInvalidStringPropertiesOfBookWithoutParamConstructor(string title, string author, int pages)
+        {
+            var exceptions = Assert.Throws<ArgumentException>(() => new BookModel() { Title = title, Author = author, Pages = pages });
+            Assert.Contains("is invalid", exceptions.Message);
+        }
+
+        [Theory]
+        [InlineData("   ", "TestedAuthor", 80)]
+        [InlineData("", "TestedAuthor", 80)]
+        [InlineData(" ", "TestedAuthor", 80)]
+        [InlineData("TestedTitle", "", 80)]
+        [InlineData("TestedTitle", " ", 80)]
+        [InlineData("TestedTitle", "    ", 80)]
+        public void AddInvalidStringPropertiesOfBookWithParamConstructor(string title, string author, int pages)
+        {
+            var exceptions = Assert.Throws<ArgumentException>(() => new BookModel(title, author, pages));
+            Assert.Contains("is invalid", exceptions.Message);
+        }
+
+        [Theory]
+        [InlineData("TestedTitle", "TestedAuthor", 0)]
+        [InlineData("TestedTitle", "TestedAuthor", -40)]
+        public void AddInvalidIntPropertyOfBookWithoutParamConstructor(string title, string author, int pages)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new BookModel() { Title = title, Author = author, Pages = pages });
+        }
+
+        [Theory]
+        [InlineData("TestedTitle", "TestedAuthor", 0)]
+        [InlineData("TestedTitle", "TestedAuthor", -40)]
+        public void AddInvalidIntPropertyOfBookWithParamConstructor(string title, string author, int pages)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new BookModel(title, author, pages));
         }
 
         [Fact]
@@ -124,7 +193,7 @@ namespace Librarian.Tests
         {
             List<BookModel> books = GetTestData();
             IDataProcessor processor = new Processor(books);
-            BookModel delBook = new BookModel(){ Author = "Unknown Author", Title = "Unknown Title", Pages = 90 };
+            BookModel delBook = new("Unknown Title", "Unknown Author", 90);
             int currentCount = books.Count;
             books = processor.DeleteBook(delBook);
             Assert.Equal(currentCount, books.Count);
