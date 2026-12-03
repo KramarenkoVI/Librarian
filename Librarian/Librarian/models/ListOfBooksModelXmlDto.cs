@@ -3,9 +3,9 @@
 namespace Librarian.models
 {
     [XmlRoot("library")]
-    public class ListOfBooksModel
+    public class ListOfBooksModelXmlDto
     {
         [XmlElement("book")]
-        public List<BookModel> Books { get; set; } = new();
+        public List<BookXmlDto> Books { get; set; } = new();
     }
 }

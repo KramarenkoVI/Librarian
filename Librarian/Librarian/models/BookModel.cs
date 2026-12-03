@@ -9,7 +9,6 @@ namespace Librarian.models
         private string _author = string.Empty;
         private int _pages;
 
-        [XmlElement("title")]
         public required string Title
         {
             get => _title;
@@ -24,7 +23,7 @@ namespace Librarian.models
             }
 
         }
-        [XmlElement("author")]
+
         public required string Author
         {
             get => _author;
@@ -38,7 +37,7 @@ namespace Librarian.models
                 _author = value;
             }
         }
-        [XmlElement("pages")]
+
         public required int Pages
         {
             get => _pages;
@@ -65,7 +64,7 @@ namespace Librarian.models
         {
             if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(author) || pages < 1)
                 return false;
-            
+
             return true;
         }
     }

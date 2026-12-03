@@ -13,12 +13,12 @@ namespace Librarian.core
                 if (!File.Exists(filePath))
                     throw new FileNotFoundException("File not found");
 
-                var reader = new XmlSerializer(typeof(ListOfBooksModel));
+                var reader = new XmlSerializer(typeof(ListOfBooksModelXmlDto));
                 using var stream = File.OpenRead(filePath);
-                ListOfBooksModel data;
+                ListOfBooksModelXmlDto data;
                 try
                 {
-                    data = (ListOfBooksModel)reader.Deserialize(stream);
+                    data = (ListOfBooksModelXmlDto)reader.Deserialize(stream);
                 }
                 catch (InvalidOperationException ex)
                 {
@@ -33,15 +33,17 @@ namespace Librarian.core
                     if (book is null)
                         throw new InvalidDataException("Book is null");
 
-                    if (!BookModel.IsBookValid(book.Title, book.Author, book.Pages))
+                    if (!BookXmlDto.IsBookValid(book.Title, book.Author, book.Pages))
                         throw new InvalidDataException("Invalid data in XML-file");
                 }
 
-                return data.Books;
+                IDataMapping mapper = new Mapper();
+                List<BookModel> books = mapper.ToPullBooksXml(data.Books);
+
+                return books;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error reading data: ({ex.Message})");
                 throw;
             }
         }
@@ -53,18 +55,20 @@ namespace Librarian.core
                 if (books is null)
                     throw new ArgumentNullException(nameof(books), "The books collection cannot be null");
 
-                ListOfBooksModel data = new ListOfBooksModel();
-                foreach (BookModel book in books)
+                IDataMapping mapper = new Mapper();
+                List<BookXmlDto> dto = mapper.ToPushBooksXml(books);
+
+                ListOfBooksModelXmlDto data = new ListOfBooksModelXmlDto();
+                foreach (BookXmlDto book in dto)
                 {
                     data.Books.Add(book);
                 }
-                var writer = new XmlSerializer(typeof(ListOfBooksModel));
+                var writer = new XmlSerializer(typeof(ListOfBooksModelXmlDto));
                 using StreamWriter stream = new StreamWriter(filePath);
                 writer.Serialize(stream, data);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error saving data: ({ex.Message})");
                 throw;
             }
         }
