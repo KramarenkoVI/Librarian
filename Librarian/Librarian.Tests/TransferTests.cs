@@ -74,12 +74,13 @@ public class TransferTests
     }
 
     [Fact]
-    public void SaveData()
+    public void RoundTrip()
     {
         IDataTransfer delivery = new TransferXML(new MapperXml());
         List<BookModel> books = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks.xml"));
         delivery.SaveData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"), books);
         List<BookModel> savedBooks = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"));
+        Assert.True(savedBooks.SequenceEqual(books));
         Assert.Equal(42, savedBooks.Count);
     }
 

@@ -26,12 +26,7 @@ namespace Librarian.core
             if (book is null)
                 throw new ArgumentNullException(nameof(book), "invalid book object");
 
-            BookModel? delBook = CurrentBooks.FirstOrDefault(x => x.Title == book.Title && x.Author == book.Author && x.Pages == book.Pages);
-
-            if (delBook is null)
-                return CurrentBooks.ToList();
-
-            CurrentBooks.Remove(delBook);
+            CurrentBooks.Remove(book);
 
             return CurrentBooks.ToList();
         }

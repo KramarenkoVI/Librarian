@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 
 namespace Librarian.models
 {
-    public class BookXmlDto
+    public class BookXmlDto : IEquatable<BookXmlDto>
     {
         private string _title = string.Empty;
         private string _author = string.Empty;
@@ -29,6 +29,34 @@ namespace Librarian.models
             set => _pages = value;
         }
 
+        public override bool Equals(object? obj) => Equals(obj as BookXmlDto);
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add(Title, StringComparer.OrdinalIgnoreCase);
+            hash.Add(Author, StringComparer.OrdinalIgnoreCase);
+            hash.Add(Pages);
+
+            return hash.ToHashCode();
+        }
+
+        public static bool operator ==(BookXmlDto book1, BookXmlDto book2)
+        {
+            if (book1 is null)
+                return book2 is null;
+
+            return book1.Equals(book2);
+        }
+
+        public static bool operator !=(BookXmlDto book1, BookXmlDto book2)
+        {
+            if (book1 is null)
+                return book2 is not null;
+
+            return !book1.Equals(book2);
+        }
+
         [SetsRequiredMembers]
         public BookXmlDto(string title, string author, int pages)
         {
@@ -38,5 +66,15 @@ namespace Librarian.models
         }
 
         public BookXmlDto() { }
+
+        public bool Equals(BookXmlDto? book)
+        {
+            if (book == null)
+                return false;
+
+            return string.Equals(book.Title, Title, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(book.Author, Author, StringComparison.OrdinalIgnoreCase) &&
+                book.Pages == Pages;
+        }
     }
 }

@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 
 namespace Librarian.models
 {
-    public class BookModel
+    public class BookModel : IEquatable<BookModel>
     {
         private string _title = string.Empty;
         private string _author = string.Empty;
@@ -50,6 +50,34 @@ namespace Librarian.models
             }
         }
 
+        public override bool Equals(object? obj) => Equals(obj as BookModel);
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add(Title, StringComparer.OrdinalIgnoreCase);
+            hash.Add(Author, StringComparer.OrdinalIgnoreCase);
+            hash.Add(Pages);
+
+            return hash.ToHashCode();
+        }
+
+        public static bool operator ==(BookModel book1, BookModel book2)
+        {
+            if (book1 is null)
+                return book2 is null;
+
+            return book1.Equals(book2);
+        }
+
+        public static bool operator !=(BookModel book1, BookModel book2)
+        {
+            if (book1 is null)
+                return book2 is not null;
+
+            return !book1.Equals(book2);
+        }
+
         [SetsRequiredMembers]
         public BookModel(string title, string author, int pages)
         {
@@ -67,12 +95,23 @@ namespace Librarian.models
 
             return true;
         }
+
         public static bool IsBookValid(BookModel book)
         {
             if (book == null || string.IsNullOrWhiteSpace(book.Title) || string.IsNullOrWhiteSpace(book.Author) || book.Pages < 1)
                 return false;
 
             return true;
+        }
+
+        public bool Equals(BookModel? book)
+        {
+            if(book == null)
+                return false;
+
+            return string.Equals(book.Title, Title, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(book.Author, Author, StringComparison.OrdinalIgnoreCase) &&
+                book.Pages == Pages;
         }
     }
 }

@@ -220,6 +220,27 @@ namespace Librarian.Tests
             Assert.Contains("The specified book index is outside the valid range of the collection.", exception.Message);
         }
 
+        [Fact]
+        public void Compare()
+        {
+            List<BookModel> books = new()
+            {
+                new BookModel("The Hound of the Baskervilles", "Arthur Conan Doyle", 464),
+                new BookModel("Frankenstein","Mary Shelley",495)
+            };
+
+            List<BookModel> altBooks = new()
+            {
+                new BookModel("the hound of the baskervilles", "arthur conan doyle", 464),
+                new BookModel("frankenstein","mary shelley",495)
+            };
+
+            Assert.True(books[0].Equals(altBooks[0]));
+            Assert.True(books[1] == altBooks[1]);
+            Assert.False(books[0].Equals(altBooks[1]));
+            Assert.False(books[0] != (altBooks[0]));
+        }
+
         #region Helpers
         private List<BookModel> GetTestData()
         {
