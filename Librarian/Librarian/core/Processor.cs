@@ -14,42 +14,26 @@ namespace Librarian.core
 
         public List<BookModel> AddBook(BookModel book)
         {
-            try
-            {
-                if (book is null)
-                    throw new ArgumentNullException(nameof(book), "invalid book object");
+            if (book is null)
+                throw new ArgumentNullException(nameof(book), "invalid book object");
 
-                CurrentBooks.Add(book);
-                return CurrentBooks.ToList();
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine($"Error adding data: ({ex.Message})");
-                throw;
-            }
+            CurrentBooks.Add(book);
+            return CurrentBooks.ToList();
         }
 
         public List<BookModel> DeleteBook(BookModel book)
         {
-            try
-            {
-                if (book is null)
-                    throw new ArgumentNullException(nameof(book), "invalid book object");
+            if (book is null)
+                throw new ArgumentNullException(nameof(book), "invalid book object");
 
-                BookModel? delBook = CurrentBooks.FirstOrDefault(x => x.Title == book.Title && x.Author == book.Author && x.Pages == book.Pages);
+            BookModel? delBook = CurrentBooks.FirstOrDefault(x => x.Title == book.Title && x.Author == book.Author && x.Pages == book.Pages);
 
-                if (delBook is null)
-                    return CurrentBooks.ToList();
-
-                CurrentBooks.Remove(delBook);
-
+            if (delBook is null)
                 return CurrentBooks.ToList();
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine($"Error deleting data: ({ex.Message})");
-                throw;
-            }
+
+            CurrentBooks.Remove(delBook);
+
+            return CurrentBooks.ToList();
         }
 
         public List<BookModel> DeleteBook(int id)
@@ -63,70 +47,33 @@ namespace Librarian.core
             {
                 throw new ArgumentOutOfRangeException(nameof(id), id, "The specified book index is outside the valid range of the collection.");
             }
-            catch (Exception ex)
-            { 
-                Console.WriteLine($"Error deleting data: ({ex.Message})");
-                throw;
-            }
         }
 
         public List<BookModel> SearchBooks(string searchString)
         {
-            try
-            {
-                if (string.IsNullOrEmpty(searchString))
-                    return new List<BookModel>();
+            if (string.IsNullOrEmpty(searchString))
+                return new List<BookModel>();
 
-                searchString = searchString.ToLower();
-                List<BookModel> searchResult = CurrentBooks.Where(books => books.Title.ToLower().Contains(searchString)).ToList();
-                return searchResult;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Data search error: ({ex.Message})");
-                throw;
-            }
+            searchString = searchString.ToLower();
+            List<BookModel> searchResult = CurrentBooks.Where(books => books.Title.ToLower().Contains(searchString)).ToList();
+            return searchResult;
         }
 
         public List<BookModel> SortBooks(List<BookModel> list)
         {
-            try
-            {
-                List<BookModel> sortedData = list.OrderBy(books => books.Author).ThenBy(books => books.Title).ToList();
-                return sortedData;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Data sorting error: ({ex.Message})");
-                throw;
-            }
+            List<BookModel> sortedData = list.OrderBy(books => books.Author).ThenBy(books => books.Title).ToList();
+            return sortedData;
         }
 
         public List<BookModel> SortBooks()
         {
-            try
-            {
-                CurrentBooks = CurrentBooks.OrderBy(books => books.Author).ThenBy(books => books.Title).ToList();
-                return CurrentBooks.ToList();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Data sorting error: ({ex.Message})");
-                throw;
-            }
+            CurrentBooks = CurrentBooks.OrderBy(books => books.Author).ThenBy(books => books.Title).ToList();
+            return CurrentBooks.ToList();
         }
 
         public List<BookModel> ViewList()
         {
-            try
-            {
-                return CurrentBooks.ToList();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Data display error: ({ex.Message})");
-                throw;
-            }
+            return CurrentBooks.ToList();
         }
     }
 }

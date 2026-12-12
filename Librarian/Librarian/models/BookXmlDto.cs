@@ -13,42 +13,20 @@ namespace Librarian.models
         public required string Title
         {
             get => _title;
-            set
-            {
-                if (value is null)
-                    throw new ArgumentNullException(nameof(Title));
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new ArgumentException("Title is invalid", nameof(Title));
-
-                _title = value;
-            }
+            set => _title = value;
 
         }
         [XmlElement("author")]
         public required string Author
         {
             get => _author;
-            set
-            {
-                if (value is null)
-                    throw new ArgumentNullException(nameof(Author));
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new ArgumentException("Author is invalid", nameof(Author));
-
-                _author = value;
-            }
+            set => _author = value;
         }
         [XmlElement("pages")]
         public required int Pages
         {
             get => _pages;
-            set
-            {
-                if (value < 1)
-                    throw new ArgumentOutOfRangeException(nameof(Pages));
-
-                _pages = value;
-            }
+            set => _pages = value;
         }
 
         [SetsRequiredMembers]
@@ -60,13 +38,5 @@ namespace Librarian.models
         }
 
         public BookXmlDto() { }
-
-        public static bool IsBookValid(string title, string author, int pages)
-        {
-            if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(author) || pages < 1)
-                return false;
-
-            return true;
-        }
     }
 }

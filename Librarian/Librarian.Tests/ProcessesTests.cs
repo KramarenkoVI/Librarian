@@ -99,7 +99,7 @@ namespace Librarian.Tests
         {
             List<BookModel> books = GetTestData();
             IDataProcessor processor = new Processor(books);
-            IDataTransfer delivery = new TransferXML();
+            IDataTransfer delivery = new TransferXML(new MapperXml());
             List<BookModel> expectedExample = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(sorted).xml"));
             books = processor.SortBooks();
             var actualTitles = books.Select(book => book.Title);
@@ -112,7 +112,7 @@ namespace Librarian.Tests
         {
             List<BookModel> books = GetTestData();
             IDataProcessor processor = new Processor(books);
-            IDataTransfer delivery = new TransferXML();
+            IDataTransfer delivery = new TransferXML(new MapperXml());
             List<BookModel> expectedExample = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(sorted).xml"));
             books = processor.SortBooks(books);
             var actualTitles = books.Select(book => book.Title);
@@ -223,7 +223,7 @@ namespace Librarian.Tests
         #region Helpers
         private List<BookModel> GetTestData()
         {
-            IDataTransfer delivery = new TransferXML();
+            IDataTransfer delivery = new TransferXML(new MapperXml());
             return delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks.xml"));
         }
         #endregion

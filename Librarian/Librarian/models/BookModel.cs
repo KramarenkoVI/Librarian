@@ -67,5 +67,12 @@ namespace Librarian.models
 
             return true;
         }
+        public static bool IsBookValid(BookModel book)
+        {
+            if (book == null || string.IsNullOrWhiteSpace(book.Title) || string.IsNullOrWhiteSpace(book.Author) || book.Pages < 1)
+                return false;
+
+            return true;
+        }
     }
 }

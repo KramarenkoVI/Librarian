@@ -4,7 +4,7 @@ namespace Librarian.interfaces
 {
     public interface IDataMapping
     {
-        List<BookModel> ToPullBooksXml(List<BookXmlDto> dto);
-        List<BookXmlDto> ToPushBooksXml(List<BookModel> books);
+        List<BookModel> ToDomain(List<BookXmlDto> dto);
+        List<BookXmlDto> ToDto(List<BookModel> books);
     }
 }

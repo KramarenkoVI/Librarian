@@ -9,7 +9,7 @@ public class TransferTests
     [Fact]
     public void GetData()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         List<BookModel> books = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks.xml"));
         Assert.Equal(42, books.Count);
     }
@@ -17,7 +17,7 @@ public class TransferTests
     [Fact]
     public void GetDataWrongWay()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<FileNotFoundException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "randomFolder", "randomFile.xml")));
         Assert.Equal("File not found", exception.Message);
     }
@@ -25,7 +25,7 @@ public class TransferTests
     [Fact]
     public void GetDataWithNullRoot()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(collection null).xml")));
         Assert.Equal("Collection of books is null", exception.Message);
     }
@@ -33,23 +33,25 @@ public class TransferTests
     [Fact]
     public void GetDataWithEmptyProperty()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWIthEmptyProperty.xml")));
-        Assert.Equal("Failed to deserialize XML data", exception.Message);
-        Assert.IsType<InvalidOperationException>(exception.InnerException);
-        Assert.IsType<ArgumentException>(exception.InnerException.InnerException);
-        Assert.Contains("is invalid", exception.InnerException.InnerException.Message);
+        //Assert.Equal("Failed to deserialize XML data", exception.Message);
+        //Assert.IsType<InvalidOperationException>(exception.InnerException);
+        //Assert.IsType<ArgumentException>(exception.InnerException.InnerException);
+        //Assert.Contains("is invalid", exception.InnerException.InnerException.Message);
+        Assert.Equal("Invalid data in XML-file", exception.Message);
     }
 
     [Fact]
     public void GetDataWithWrongPages()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWithWrongPages.xml")));
-        Assert.Equal("Failed to deserialize XML data", exception.Message);
-        Assert.IsType<InvalidOperationException>(exception.InnerException);
-        var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException.InnerException); 
-        Assert.Equal("Pages", traceFloor.ParamName);
+        //Assert.Equal("Failed to deserialize XML data", exception.Message);
+        //Assert.IsType<InvalidOperationException>(exception.InnerException);
+        //var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException.InnerException);
+        //Assert.Equal("Pages", traceFloor.ParamName);
+        Assert.Equal("Invalid data in XML-file", exception.Message);
     }
 
     [Theory]
@@ -58,7 +60,7 @@ public class TransferTests
     [InlineData("TestListOfBooks(null pages).xml")]
     public void GetDataWithNullProperties(string file)
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", file)));
         Assert.Equal("Invalid data in XML-file", exception.Message);
     }
@@ -66,7 +68,7 @@ public class TransferTests
     [Fact]
     public void GetDataWithEmptyList()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         List<BookModel> books = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "EmptyListOfBooks.xml"));
         Assert.Empty(books);
     }
@@ -74,7 +76,7 @@ public class TransferTests
     [Fact]
     public void SaveData()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         List<BookModel> books = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks.xml"));
         delivery.SaveData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"), books);
         List<BookModel> savedBooks = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"));
@@ -84,7 +86,7 @@ public class TransferTests
     [Fact]
     public void SaveEmptyData()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         delivery.SaveData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"), new List<BookModel>());
         List<BookModel> savedBooks = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"));
         Assert.Empty(savedBooks);
@@ -93,7 +95,7 @@ public class TransferTests
     [Fact]
     public void SaveNullData()
     {
-        IDataTransfer delivery = new TransferXML();
+        IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<ArgumentNullException>(() => delivery.SaveData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"), null));
         Assert.Equal("The books collection cannot be null (Parameter 'books')", exception.Message);
     }
