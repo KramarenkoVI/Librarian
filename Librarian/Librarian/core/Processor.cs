@@ -1,5 +1,6 @@
 ﻿using Librarian.models;
 using Librarian.interfaces;
+using System.Text;
 
 namespace Librarian.core
 {
@@ -38,7 +39,7 @@ namespace Librarian.core
                 CurrentBooks.RemoveAt(id);
                 return CurrentBooks.ToList();
             }
-            catch(ArgumentOutOfRangeException ex)
+            catch(ArgumentOutOfRangeException)
             {
                 throw new ArgumentOutOfRangeException(nameof(id), id, "The specified book index is outside the valid range of the collection.");
             }
@@ -49,8 +50,7 @@ namespace Librarian.core
             if (string.IsNullOrEmpty(searchString))
                 return new List<BookModel>();
 
-            searchString = searchString.ToLower();
-            List<BookModel> searchResult = CurrentBooks.Where(books => books.Title.ToLower().Contains(searchString)).ToList();
+            List<BookModel> searchResult = CurrentBooks.Where(books => books.Title.Contains(searchString, StringComparison.OrdinalIgnoreCase)).ToList();
             return searchResult;
         }
 

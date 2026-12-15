@@ -22,12 +22,8 @@ namespace Librarian.Tests
         [Theory]
         [InlineData(null, "Arthur Conan Doyle", 464)]
         [InlineData("The Hound of the Baskervilles", null, 464)]
-        [InlineData("The Hound of the Baskervilles", "Arthur Conan Doyle", -22)]
-        [InlineData("", "Arthur Conan Doyle", 464)]
-        [InlineData("The Hound of the Baskervilles", "", 464)]
-        [InlineData(" ", "Arthur Conan Doyle", 464)]
-        [InlineData("The Hound of the Baskervilles", " ", 464)]
-        public void WrongFromDtoToDomain(string? title, string? author, int pages)
+
+        public void NullFromDtoToDomain(string? title, string? author, int pages)
         {
             IDataMapping mapper = new MapperXml();
             List<BookXmlDto> list = new()
@@ -37,6 +33,41 @@ namespace Librarian.Tests
 
             var exception = Assert.Throws<InvalidDataException>(() => mapper.ToDomain(list));
             Assert.Equal("Invalid data in XML-file", exception.Message);
+            Assert.IsType<ArgumentNullException>(exception.InnerException);
+        }
+
+        [Theory]
+        [InlineData("", "Arthur Conan Doyle", 464)]
+        [InlineData("The Hound of the Baskervilles", "", 464)]
+        [InlineData(" ", "Arthur Conan Doyle", 464)]
+        [InlineData("The Hound of the Baskervilles", " ", 464)]
+        public void EmptyStringFromDtoToDomain(string? title, string? author, int pages)
+        {
+            IDataMapping mapper = new MapperXml();
+            List<BookXmlDto> list = new()
+            {
+                new(title, author, pages)
+            };
+
+            var exception = Assert.Throws<InvalidDataException>(() => mapper.ToDomain(list));
+            Assert.Equal("Invalid data in XML-file", exception.Message);
+            Assert.IsType<ArgumentException>(exception.InnerException);
+            Assert.Contains("is invalid", exception.InnerException.Message);
+        }
+
+        [Fact]
+        public void WrongPagesFromDtoToDomain()
+        {
+            IDataMapping mapper = new MapperXml();
+            List<BookXmlDto> list = new()
+            {
+                new("The Hound of the Baskervilles", "Arthur Conan Doyle", -22)
+            };
+
+            var exception = Assert.Throws<InvalidDataException>(() => mapper.ToDomain(list));
+            Assert.Equal("Invalid data in XML-file", exception.Message);
+            var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException);
+            Assert.Equal("Pages", traceFloor.ParamName);
         }
 
         [Fact]
@@ -49,16 +80,15 @@ namespace Librarian.Tests
             var dto = mapper.ToDto(domain);
 
             Assert.True(dto is List<BookXmlDto>);
-            Assert.True(stableDto.SequenceEqual(dto));
+            for (int i = 0; i < dto.Count; i++)
+            {
+                Assert.True(dto[i].Title == stableDto[i].Title &&
+                    dto[i].Author == stableDto[i].Author &&
+                    dto[i].Pages == stableDto[i].Pages);
+            }
         }
 
         #region Helpers
-        private List<BookModel> GetTestData()
-        {
-            IDataTransfer delivery = new TransferXML(new MapperXml());
-            return delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks.xml"));
-        }
-
         private List<BookXmlDto> CreateTestListDto()
         {
             return new()

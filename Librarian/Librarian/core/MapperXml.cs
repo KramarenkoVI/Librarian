@@ -7,31 +7,34 @@ namespace Librarian.core
     {
         public List<BookModel> ToDomain(List<BookXmlDto> dto)
         {
-            try
+            List<BookModel> books = new();
+            foreach (var book in dto)
             {
-                List<BookModel> books = new();
-                foreach (var book in dto)
+                try
                 {
-                    if (BookModel.IsBookValid(book.Title, book.Author, book.Pages))
-                    {
-                        BookModel newBook = new BookModel(
-                            title: book.Title,
-                            author: book.Author,
-                            pages: book.Pages
-                            );
+                    BookModel newBook = new BookModel(
+                        title: book.Title,
+                        author: book.Author,
+                        pages: book.Pages
+                        );
 
-                        books.Add(newBook);
-                    }
-                    else
-                        throw new InvalidDataException("Invalid data in XML-file");
+                    books.Add(newBook);
                 }
-                return books;
+                catch (ArgumentNullException ex)
+                {
+                    throw new InvalidDataException("Invalid data in XML-file", ex);
+                }
+                catch (ArgumentOutOfRangeException ex)
+                {
+                    throw new InvalidDataException("Invalid data in XML-file", ex);
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new InvalidDataException("Invalid data in XML-file", ex);
+                }
             }
-            catch (Exception ex)
-            {
-                throw;
+            return books;
             }
-        }
 
         public List<BookXmlDto> ToDto(List<BookModel> books)
         {

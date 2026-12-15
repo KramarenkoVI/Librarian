@@ -170,11 +170,21 @@ namespace Librarian.Tests
         }
 
         [Fact]
-        public void DeleteBookByObj()
+        public void DeleteBookAsObj()
         {
             List<BookModel> books = GetTestData();
             IDataProcessor processor = new Processor(books);
             BookModel delBook = books[books.Count - 1];
+            books = processor.DeleteBook(delBook);
+            Assert.DoesNotContain<BookModel>(delBook, books);
+        }
+
+        [Fact]
+        public void DeleteBookAsNewObj()
+        {
+            List<BookModel> books = GetTestData();
+            IDataProcessor processor = new Processor(books);
+            BookModel delBook = new BookModel("The Hobbit", "J.R.R. Tolkien", 329);
             books = processor.DeleteBook(delBook);
             Assert.DoesNotContain<BookModel>(delBook, books);
         }

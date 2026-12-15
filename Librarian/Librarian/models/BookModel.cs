@@ -62,7 +62,7 @@ namespace Librarian.models
             return hash.ToHashCode();
         }
 
-        public static bool operator ==(BookModel book1, BookModel book2)
+        public static bool operator ==(BookModel? book1, BookModel? book2)
         {
             if (book1 is null)
                 return book2 is null;
@@ -70,7 +70,7 @@ namespace Librarian.models
             return book1.Equals(book2);
         }
 
-        public static bool operator !=(BookModel book1, BookModel book2)
+        public static bool operator !=(BookModel? book1, BookModel? book2)
         {
             if (book1 is null)
                 return book2 is not null;
@@ -87,22 +87,6 @@ namespace Librarian.models
         }
 
         public BookModel() { }
-
-        public static bool IsBookValid(string title, string author, int pages)
-        {
-            if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(author) || pages < 1)
-                return false;
-
-            return true;
-        }
-
-        public static bool IsBookValid(BookModel book)
-        {
-            if (book == null || string.IsNullOrWhiteSpace(book.Title) || string.IsNullOrWhiteSpace(book.Author) || book.Pages < 1)
-                return false;
-
-            return true;
-        }
 
         public bool Equals(BookModel? book)
         {

@@ -35,11 +35,9 @@ public class TransferTests
     {
         IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWIthEmptyProperty.xml")));
-        //Assert.Equal("Failed to deserialize XML data", exception.Message);
-        //Assert.IsType<InvalidOperationException>(exception.InnerException);
-        //Assert.IsType<ArgumentException>(exception.InnerException.InnerException);
-        //Assert.Contains("is invalid", exception.InnerException.InnerException.Message);
         Assert.Equal("Invalid data in XML-file", exception.Message);
+        Assert.IsType<ArgumentException>(exception.InnerException);
+        Assert.Contains("is invalid", exception.InnerException.Message);
     }
 
     [Fact]
@@ -47,11 +45,9 @@ public class TransferTests
     {
         IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWithWrongPages.xml")));
-        //Assert.Equal("Failed to deserialize XML data", exception.Message);
-        //Assert.IsType<InvalidOperationException>(exception.InnerException);
-        //var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException.InnerException);
-        //Assert.Equal("Pages", traceFloor.ParamName);
         Assert.Equal("Invalid data in XML-file", exception.Message);
+        var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException);
+        Assert.Equal("Pages", traceFloor.ParamName);
     }
 
     [Theory]
@@ -82,6 +78,22 @@ public class TransferTests
         List<BookModel> savedBooks = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"));
         Assert.True(savedBooks.SequenceEqual(books));
         Assert.Equal(42, savedBooks.Count);
+    }
+
+    [Fact]
+    public void RoundTripWithoutCustomEquality()
+    {
+        IDataTransfer delivery = new TransferXML(new MapperXml());
+        List<BookModel> books = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks.xml"));
+        delivery.SaveData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"), books);
+        List<BookModel> savedBooks = delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"));
+        Assert.Equal(books.Count, savedBooks.Count);
+        for (int i = 0; i < savedBooks.Count; i++)
+        {
+            Assert.True(books[i].Title == savedBooks[i].Title &&
+                books[i].Author == savedBooks[i].Author &&
+                books[i].Pages == savedBooks[i].Pages);
+        }
     }
 
     [Fact]
