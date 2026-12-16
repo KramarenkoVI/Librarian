@@ -90,7 +90,7 @@ namespace Librarian.models
 
         public bool Equals(BookModel? book)
         {
-            if(book == null)
+            if(book is null)
                 return false;
 
             return string.Equals(book.Title, Title, StringComparison.OrdinalIgnoreCase) &&

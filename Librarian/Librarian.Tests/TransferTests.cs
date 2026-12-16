@@ -36,8 +36,10 @@ public class TransferTests
         IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWIthEmptyProperty.xml")));
         Assert.Equal("Invalid data in XML-file", exception.Message);
-        Assert.IsType<ArgumentException>(exception.InnerException);
-        Assert.Contains("is invalid", exception.InnerException.Message);
+        Assert.IsType<InvalidDataException>(exception.InnerException);
+        Assert.Equal("Unable to map DTO to domain model", exception.InnerException.Message);
+        Assert.IsType<ArgumentException>(exception.InnerException.InnerException);
+        Assert.Contains("is invalid", exception.InnerException.InnerException.Message);
     }
 
     [Fact]
@@ -46,7 +48,9 @@ public class TransferTests
         IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<InvalidDataException>(() => delivery.GetData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooksWithWrongPages.xml")));
         Assert.Equal("Invalid data in XML-file", exception.Message);
-        var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException);
+        Assert.IsType<InvalidDataException>(exception.InnerException);
+        Assert.Equal("Unable to map DTO to domain model", exception.InnerException.Message);
+        var traceFloor = Assert.IsType<ArgumentOutOfRangeException>(exception.InnerException.InnerException);
         Assert.Equal("Pages", traceFloor.ParamName);
     }
 

@@ -38,9 +38,15 @@ namespace Librarian.core
                     throw new InvalidDataException("Book is null");
             }
 
-            List<BookModel> books = _mapper.ToDomain(data.Books);
-
-            return books;
+            try
+            {
+                List<BookModel> books = _mapper.ToDomain(data.Books);
+                return books;
+            }
+            catch (InvalidDataException ex)
+            {
+                throw new InvalidDataException("Invalid data in XML-file", ex);
+            }
         }
 
         public void SaveData(string filePath, List<BookModel> books)
