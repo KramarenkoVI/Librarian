@@ -1,6 +1,7 @@
 using Librarian.models;
 using Librarian.core;
 using Librarian.interfaces;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Librarian.Tests;
 
@@ -115,5 +116,13 @@ public class TransferTests
         IDataTransfer delivery = new TransferXML(new MapperXml());
         var exception = Assert.Throws<ArgumentNullException>(() => delivery.SaveData(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestsData", "TestListOfBooks(saved).xml"), null));
         Assert.Equal("The books collection cannot be null (Parameter 'books')", exception.Message);
+    }
+
+    [Fact]
+    public void CreateTransferWithNullMapper()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new TransferXML(null));
+        Assert.Equal("mapper", exception.ParamName);
+        Assert.Contains("Mapper is null", exception.Message);
     }
 }

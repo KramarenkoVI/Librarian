@@ -9,6 +9,9 @@ namespace Librarian.core
         private readonly IDataMapping _mapper;
         public TransferXML(IDataMapping mapper)
         {
+            if(mapper is null)
+                throw new ArgumentNullException(nameof(mapper),"Mapper is null");
+
             _mapper = mapper;
         }
 

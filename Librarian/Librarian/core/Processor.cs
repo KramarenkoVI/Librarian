@@ -10,7 +10,16 @@ namespace Librarian.core
 
         public Processor(List<BookModel> books)
         {
-            CurrentBooks = books;
+            if(books is null)
+                throw new ArgumentNullException(nameof(books), "List of books is null.");
+
+            foreach(BookModel book in books)
+            {
+                if (book is null)
+                    throw new NullReferenceException("Book in list is null.");
+            }
+
+            CurrentBooks = books.ToList();
         }
 
         public List<BookModel> AddBook(BookModel book)
@@ -32,16 +41,16 @@ namespace Librarian.core
             return CurrentBooks.ToList();
         }
 
-        public List<BookModel> DeleteBook(int id)
+        public List<BookModel> DeleteBook(int index)
         {
             try
             {
-                CurrentBooks.RemoveAt(id);
+                CurrentBooks.RemoveAt(index);
                 return CurrentBooks.ToList();
             }
             catch(ArgumentOutOfRangeException)
             {
-                throw new ArgumentOutOfRangeException(nameof(id), id, "The specified book index is outside the valid range of the collection.");
+                throw new ArgumentOutOfRangeException(nameof(index), index, "The specified book index is outside the valid range of the collection.");
             }
         }
 

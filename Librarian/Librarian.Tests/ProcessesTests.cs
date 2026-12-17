@@ -14,6 +14,7 @@ namespace Librarian.Tests
             IDataProcessor processor = new Processor(books);
             BookModel book = new("TestedTitle", "TestedAuthor", 80);
             processor.AddBook(book);
+            books = processor.ViewList();
             Assert.Contains<BookModel>(book, books);
         }
 
@@ -24,6 +25,7 @@ namespace Librarian.Tests
             IDataProcessor processor = new Processor(books);
             BookModel book = new() { Title = "TestedTitle", Author = "TestedAuthor", Pages = 80 };
             processor.AddBook(book);
+            books = processor.ViewList();
             Assert.Contains<BookModel>(book, books);
         }
 
@@ -249,6 +251,23 @@ namespace Librarian.Tests
             Assert.True(books[1] == altBooks[1]);
             Assert.False(books[0].Equals(altBooks[1]));
             Assert.False(books[0] != (altBooks[0]));
+        }
+
+        [Fact]
+        public void CreateProcessorWithNullList()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new Processor(null));
+            Assert.Equal("books", exception.ParamName);
+            Assert.Contains("List of books is null.", exception.Message);
+        }
+
+        [Fact]
+        public void CreateProcessorWithNullBookInList()
+        {
+            List<BookModel> list = GetTestData();
+            list.Add(null);
+            var exception = Assert.Throws<NullReferenceException>(() => new Processor(list));
+            Assert.Equal("Book in list is null.", exception.Message);
         }
 
         #region Helpers
