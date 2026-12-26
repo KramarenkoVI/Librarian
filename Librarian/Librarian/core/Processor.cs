@@ -16,7 +16,7 @@ namespace Librarian.core
             foreach(BookModel book in books)
             {
                 if (book is null)
-                    throw new NullReferenceException("Book in list is null.");
+                    throw new ArgumentNullException(nameof(book), "Book in list is null.");
             }
 
             CurrentBooks = books.ToList();

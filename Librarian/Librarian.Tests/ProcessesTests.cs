@@ -266,9 +266,28 @@ namespace Librarian.Tests
         {
             List<BookModel> list = GetTestData();
             list.Add(null);
-            var exception = Assert.Throws<NullReferenceException>(() => new Processor(list));
-            Assert.Equal("Book in list is null.", exception.Message);
+            var exception = Assert.Throws<ArgumentNullException>(() => new Processor(list));
+            Assert.Equal("book", exception.ParamName);
+            Assert.Contains("Book in list is null.", exception.Message);
         }
+
+        [Fact]
+        public void ProcessorsListIndependent()
+        {
+            List<BookModel> books = GetTestData();
+            IDataProcessor processor = new Processor(books);
+            List<BookModel> correctList = processor.ViewList();
+            books.RemoveAt(books.Count - 3);
+            List<BookModel> reviewList = processor.ViewList();
+            Assert.True(correctList.Count == reviewList.Count);
+            for(int i = 0; i < correctList.Count; i++)
+            {
+                Assert.True(correctList[i].Title == reviewList[i].Title &&
+                    correctList[i].Author == reviewList[i].Author &&
+                    correctList[i].Pages == reviewList[i].Pages);
+            }
+        }
+
 
         #region Helpers
         private List<BookModel> GetTestData()
