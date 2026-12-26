@@ -279,13 +279,7 @@ namespace Librarian.Tests
             List<BookModel> correctList = processor.ViewList();
             books.RemoveAt(books.Count - 3);
             List<BookModel> reviewList = processor.ViewList();
-            Assert.True(correctList.Count == reviewList.Count);
-            for(int i = 0; i < correctList.Count; i++)
-            {
-                Assert.True(correctList[i].Title == reviewList[i].Title &&
-                    correctList[i].Author == reviewList[i].Author &&
-                    correctList[i].Pages == reviewList[i].Pages);
-            }
+            Assert.Equal<BookModel>(correctList, reviewList);
         }
 
 
